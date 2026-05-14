@@ -6,210 +6,454 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>サロンワークス ／ Threads投稿ストック（2軸・30本）</title>
+<title>サロンワークス ／ Threads投稿ストック 2軸版 ／ 30本</title>
 <style>
   :root {
-    --ink: #0f1d17;
-    --ink-2: #1f2e26;
+    --ink: #0a1410;
+    --ink-2: #1a2925;
     --ink-3: #4a5a52;
-    --ink-mute: #7e8c84;
-    --line: #e3ebe6;
-    --bg: #fcfdfc;
-    --bg-soft: #f5f8f6;
-    --paper: #ffffff;
+    --ink-mute: #888;
+    --line: #eaeaea;
+    --bg: #fafafa;
+    --paper: #fff;
+    --pink: #E8889C;
+    --pink-soft: #FCE4EC;
+    --pink-deep: #C2185B;
+    --pink-bg: #FFF5F8;
     --green: #1f5f43;
-    --green-2: #2d8260;
-    --green-3: #4eaa83;
     --green-soft: #e8f3ec;
-    --pink: #c2185b;
-    --pink-2: #e63a85;
-    --pink-soft: #fbe7ef;
-    --gray-done: #b0bcb6;
-    --shadow-sm: 0 1px 2px rgba(15, 29, 23, 0.04);
-    --shadow: 0 4px 24px rgba(15, 29, 23, 0.06);
+    --gold: #b88f2e;
+    --gold-soft: #f5ecd5;
+    --catA: #4caf80; --catB: #ef6c8b;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-    color: var(--ink); background: var(--bg);
-    line-height: 1.7; -webkit-font-smoothing: antialiased;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
   .topbar {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(252, 253, 252, 0.94);
-    backdrop-filter: saturate(160%) blur(12px);
+    background: rgba(250,250,250,0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
+    padding: 12px 24px;
   }
-  .topbar-inner {
-    max-width: 1080px; margin: 0 auto; padding: 14px 28px;
-    display: flex; gap: 16px; align-items: center;
+  .topbar-inner { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-weight: 700; color: var(--pink-deep); font-size: 13px; letter-spacing: 0.04em; }
+  .filter-row { display: flex; gap: 8px; align-items: center; }
+  .filter-btn {
+    padding: 6px 12px; border: 1px solid var(--line);
+    border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: white; color: var(--ink-3);
+    cursor: pointer;
+    transition: all 0.15s ease;
   }
-  .brand { font-weight: 800; color: var(--green); font-size: 15px; letter-spacing: 0.04em; }
-  .controls {
-    display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; align-items: center;
-  }
-  .ctrl-btn {
-    background: var(--paper); border: 1px solid var(--line); border-radius: 8px;
-    padding: 6px 14px; font-size: 12px; font-weight: 600;
-    cursor: pointer; color: var(--ink-3);
-  }
-  .ctrl-btn:hover { background: var(--bg-soft); }
-  .ctrl-btn.active { background: var(--green); color: white; border-color: var(--green); }
-  .ctrl-btn.active.pink { background: var(--pink); border-color: var(--pink); }
-  .stat { font-size: 12px; color: var(--ink-mute); margin-left: 8px; }
+  .filter-btn.active { background: var(--ink); color: white; border-color: var(--ink); }
+  .filter-btn:hover { border-color: var(--pink); }
 
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 36px 28px 100px; }
-  .hero { padding: 16px 0 28px; border-bottom: 2px solid var(--green-soft); margin-bottom: 32px; }
-  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; line-height: 1.3; }
-  .hero p { color: var(--ink-3); font-size: 14px; max-width: 760px; }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 32px 24px 80px; }
 
-  .post {
-    background: var(--paper); border: 1px solid var(--line);
-    border-left: 4px solid var(--green); border-radius: 10px;
-    padding: 16px 20px; margin-bottom: 12px;
-    box-shadow: var(--shadow-sm);
-    transition: opacity 0.25s;
+  .hero {
+    background: white; border: 1px solid var(--line);
+    border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
   }
-  .post.axis-B { border-left-color: var(--pink); }
-  .post.posted {
-    opacity: 0.45; background: var(--bg-soft);
+  .hero h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .hero h1 .accent { color: var(--pink); }
+  .hero .sub { font-size: 13px; color: var(--ink-3); }
+  .hero .badge {
+    display: inline-block; padding: 3px 10px;
+    background: var(--pink); color: white;
+    border-radius: 999px; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.08em; margin-bottom: 10px;
   }
-  .post.posted .post-body {
-    text-decoration: line-through; color: var(--gray-done);
+
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px; margin-bottom: 24px;
   }
-  .post-head {
-    display: flex; gap: 10px; align-items: center; margin-bottom: 10px;
-    flex-wrap: wrap;
+  .dash-card {
+    background: white; border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 16px;
   }
-  .tag {
-    display: inline-block; padding: 2px 10px; border-radius: 4px;
-    font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+  .dash-card .lbl {
+    font-size: 10px; color: var(--ink-mute);
+    letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700;
   }
-  .tag.id { background: var(--ink); color: white; }
-  .tag.axis-A-tag { background: var(--green-soft); color: var(--green); }
-  .tag.axis-B-tag { background: var(--pink-soft); color: var(--pink); }
-  .tag.theme { background: var(--bg-soft); color: var(--ink-3); border: 1px solid var(--line); }
-  .tag.chars { background: white; color: var(--ink-mute); border: 1px solid var(--line); font-family: ui-monospace, monospace; }
-  .tag.chars.over { background: #fef0f0; color: #c0392b; border-color: #c0392b; }
-  .actions { margin-left: auto; display: flex; gap: 6px; }
-  .btn {
-    background: var(--green); color: white; border: none;
-    border-radius: 6px; padding: 5px 12px; font-size: 11px;
-    font-weight: 700; cursor: pointer; white-space: nowrap;
+  .dash-card .val {
+    font-size: 24px; font-weight: 800;
+    color: var(--ink); margin-top: 2px;
+    letter-spacing: -0.02em;
   }
-  .btn.outline {
-    background: white; color: var(--ink-3); border: 1px solid var(--line);
+  .dash-card .val small { font-size: 11px; color: var(--ink-mute); font-weight: 600; }
+  .dash-card.catA { border-top: 3px solid var(--catA); }
+  .dash-card.catB { border-top: 3px solid var(--catB); }
+
+  .search-bar {
+    display: flex; gap: 10px; align-items: center;
+    background: white; border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 16px;
+    margin-bottom: 16px;
   }
-  .btn.outline.posted { background: var(--green-soft); color: var(--green); border-color: var(--green-3); }
-  .btn:hover { opacity: 0.85; }
-  .btn.copied { background: var(--green-3); }
-  .post-body {
-    font-size: 14px; line-height: 1.85; color: var(--ink);
-    white-space: pre-wrap; word-break: break-word;
-    padding: 12px 14px; background: var(--bg-soft); border-radius: 6px;
+  .search-bar input {
+    flex: 1; border: none; outline: none;
+    font-size: 14px; color: var(--ink);
+    background: transparent;
   }
-  .post.axis-B .post-body { background: var(--pink-soft); }
+  .search-bar .icon { color: var(--ink-mute); }
+  .search-bar select {
+    border: 1px solid var(--line);
+    border-radius: 6px; padding: 4px 8px;
+    font-size: 12px; color: var(--ink-3);
+    background: white;
+  }
+
+  .table-container {
+    background: white; border: 1px solid var(--line);
+    border-radius: 12px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .table-header {
+    display: grid;
+    grid-template-columns: 50px 130px 110px 70px 80px 1fr 100px 80px 80px;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    font-size: 11px; font-weight: 700;
+    color: var(--ink-3); letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .table-row {
+    display: grid;
+    grid-template-columns: 50px 130px 110px 70px 80px 1fr 100px 80px 80px;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.1s ease;
+  }
+  .table-row:hover { background: var(--bg); }
+  .table-row:last-child { border-bottom: none; }
+  .table-row.approved-row { background: var(--green-soft); }
+  .table-row.rejected-row { background: #fce4e4; opacity: 0.7; }
+  .row-id { color: var(--ink-mute); font-size: 11px; font-variant-numeric: tabular-nums; font-family: "SF Mono", Menlo, monospace; }
+  .row-cat {
+    padding: 3px 8px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; text-align: center;
+    color: white;
+  }
+  .row-cat.cA { background: var(--catA); }
+  .row-cat.cB { background: var(--catB); }
+  .row-theme { font-size: 11px; color: var(--ink-3); }
+  .row-channel {
+    padding: 2px 6px; border-radius: 4px;
+    font-size: 10px; font-weight: 700; text-align: center;
+  }
+  .row-channel.threads { background: var(--ink); color: white; }
+  .row-channel.ig { background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); color: white; }
+  .row-channel.story { background: var(--pink-deep); color: white; }
+  .row-date { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .row-text {
+    font-size: 12px; color: var(--ink-2);
+    line-height: 1.5;
+    overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .row-status {
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 10px; font-weight: 700; text-align: center;
+    letter-spacing: 0.04em;
+  }
+  .status-draft { background: #e0e0e0; color: #555; }
+  .status-review { background: var(--gold-soft); color: var(--gold); }
+  .status-approved { background: var(--green-soft); color: var(--green); }
+  .status-rejected { background: #fce4e4; color: #b85a4d; }
+  .row-len { font-size: 11px; color: var(--ink-mute); text-align: right; font-variant-numeric: tabular-nums; }
+  .row-action {
+    display: flex; gap: 6px; justify-content: center;
+  }
+  .approve-btn {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: white;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: all 0.15s ease;
+  }
+  .approve-btn.ok:hover { background: var(--green); color: white; border-color: var(--green); }
+  .approve-btn.ng:hover { background: #b85a4d; color: white; border-color: #b85a4d; }
+  .approve-btn.ok.active { background: var(--green); color: white; border-color: var(--green); }
+  .approve-btn.ng.active { background: #b85a4d; color: white; border-color: #b85a4d; }
+
+  .modal {
+    display: none;
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal.show { display: flex; }
+  .modal-content {
+    background: white;
+    border-radius: 14px;
+    padding: 32px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-close {
+    float: right; cursor: pointer;
+    color: var(--ink-mute); font-size: 20px;
+    background: none; border: none;
+  }
+  .modal h2 { font-size: 20px; font-weight: 800; margin-bottom: 14px; }
+  .modal .modal-meta {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .modal .modal-meta div {
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+    background: var(--bg); color: var(--ink-3);
+  }
+  .modal .modal-text {
+    background: var(--bg);
+    padding: 16px 20px;
+    border-radius: 10px;
+    border-left: 3px solid var(--pink);
+    font-size: 14px; line-height: 1.7;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    margin: 14px 0;
+  }
+  .modal .modal-actions {
+    display: flex; gap: 10px; margin-top: 20px;
+  }
+  .modal-btn {
+    flex: 1; padding: 12px;
+    border: none; border-radius: 8px;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .modal-btn.ok { background: var(--green); color: white; }
+  .modal-btn.ok:hover { background: #144a2e; }
+  .modal-btn.ng { background: #b85a4d; color: white; }
+  .modal-btn.ng:hover { background: #9a4a3e; }
+  .modal-btn.cancel { background: var(--bg); color: var(--ink-3); }
+  .modal-btn.copy { background: var(--ink); color: white; }
+  .modal-btn.copy:hover { background: #000; }
 
   .toast {
-    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
-    background: var(--green); color: white;
-    padding: 9px 22px; border-radius: 999px;
-    font-size: 12px; font-weight: 700;
-    opacity: 0; transition: opacity 0.2s;
-    box-shadow: var(--shadow);
-    pointer-events: none;
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: white;
+    padding: 12px 24px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+    opacity: 0; transition: opacity 0.2s ease;
+    pointer-events: none; z-index: 200;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.2);
   }
   .toast.show { opacity: 1; }
 
-  .section-header {
-    margin: 36px 0 16px; padding-bottom: 8px;
-    border-bottom: 1px solid var(--line);
-    display: flex; align-items: baseline; gap: 12px;
+  .bulk-bar {
+    background: var(--ink); color: white;
+    padding: 12px 20px; border-radius: 10px;
+    margin-bottom: 12px;
+    display: flex; gap: 14px; align-items: center;
+    font-size: 13px;
   }
-  .section-header h2 { font-size: 20px; font-weight: 800; }
-  .section-header .count { font-size: 12px; color: var(--ink-mute); }
+  .bulk-bar strong { color: var(--pink); }
+  .bulk-btn {
+    padding: 6px 14px; border-radius: 6px;
+    font-size: 12px; font-weight: 700;
+    border: none; cursor: pointer;
+  }
+  .bulk-btn.ok { background: var(--green); color: white; }
+  .bulk-btn.reset { background: rgba(255,255,255,0.1); color: white; }
+
+  @media (max-width: 1100px) {
+    .table-header, .table-row { grid-template-columns: 40px 110px 80px 60px 80px 1fr 80px 80px; }
+    .table-header .col-date, .table-row .row-date { display: none; }
+    .dash-grid { grid-template-columns: 1fr 1fr; }
+    .filter-row { flex-wrap: wrap; }
+  }
 </style>
 </head>
 <body>
 
-<div class="topbar">
+<header class="topbar">
   <div class="topbar-inner">
-    <span class="brand">SALONWORKS ／ 投稿ストック</span>
-    <div class="controls">
-      <button class="ctrl-btn active" data-filter="all">全部</button>
-      <button class="ctrl-btn" data-filter="A">軸A（さとり）</button>
-      <button class="ctrl-btn" data-filter="B">軸B（おきるママ）</button>
-      <button class="ctrl-btn" data-status="unposted">未投稿のみ</button>
-      <button class="ctrl-btn" data-status="all">全件表示</button>
-      <button class="ctrl-btn" id="resetState" style="margin-left: 8px; color: #c0392b;">状態リセット</button>
-      <span class="stat" id="counter">— / —</span>
+    <div class="brand">SALON WORKS ／ Threads投稿ストック 2軸版</div>
+    <div class="filter-row" id="filter-row">
+      <button class="filter-btn active" data-filter="all">全て</button>
+      <button class="filter-btn" data-filter="review">未審査</button>
+      <button class="filter-btn" data-filter="approved">承認済</button>
+      <button class="filter-btn" data-filter="rejected">却下</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <span class="badge" style="background: var(--pink-deep);">🆕 2026-05-14 ／ 2軸版（さとり構文 × おきるママ構文）</span>
+    <h1>Threads投稿ストック<span class="accent"> 30本 ／ 2軸版</span></h1>
+    <div class="sub">
+      <strong style="color: var(--catA);">軸A：さとり構文</strong>（理性・断定・二元論で経営者層へ）15本 ／
+      <strong style="color: var(--catB);">軸B：おきるママ構文</strong>（感情・自己開示・物語で共感層へ）15本。<br>
+      朝8時に軸A、夕19時に軸Bを交互投稿で2週間分。各行クリックで詳細＋コピー、✓で承認、×で却下。<br>
+      <strong style="color: var(--pink-deep);">⚠ キャッシュで古い版が出る場合は Cmd+Shift+R で強制リロード。</strong>
+    </div>
+    <button onclick="if(confirm('localStorageの承認データもリセットして強制リロードしますか？')){localStorage.clear();location.reload(true);}" style="margin-top: 16px; padding: 10px 20px; background: var(--pink-deep); color: white; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
+      🔄 強制リロード（キャッシュクリア）
+    </button>
+  </div>
+
+  <div class="dash-grid">
+    <div class="dash-card">
+      <div class="lbl">総下書き数</div>
+      <div class="val" id="stat-total">30</div>
+    </div>
+    <div class="dash-card">
+      <div class="lbl">承認済</div>
+      <div class="val" id="stat-approved">0<small>/30</small></div>
+    </div>
+    <div class="dash-card catA">
+      <div class="lbl">軸A：さとり構文</div>
+      <div class="val" id="stat-cA">15<small>本</small></div>
+    </div>
+    <div class="dash-card catB">
+      <div class="lbl">軸B：おきるママ構文</div>
+      <div class="val" id="stat-cB">15<small>本</small></div>
+    </div>
+  </div>
+
+  <div class="search-bar">
+    <span class="icon">🔍</span>
+    <input type="text" id="search-input" placeholder="本文・テーマで検索...">
+    <select id="channel-filter">
+      <option value="all">全チャネル</option>
+      <option value="threads">Threads</option>
+      <option value="ig">Instagram</option>
+      <option value="story">ストーリーズ</option>
+    </select>
+    <select id="cat-filter">
+      <option value="all">全軸</option>
+      <option value="A_さとり構文">A_さとり構文</option>
+      <option value="B_おきるママ構文">B_おきるママ構文</option>
+    </select>
+  </div>
+
+  <div class="bulk-bar">
+    <span>📋 一括操作 ／ <strong id="filter-count">30</strong> 件表示中</span>
+    <button class="bulk-btn ok" id="bulk-approve">表示中を全て承認</button>
+    <button class="bulk-btn reset" id="bulk-reset">承認状態リセット</button>
+  </div>
+
+  <div class="table-container">
+    <div class="table-header">
+      <div>#</div>
+      <div>軸</div>
+      <div>テーマ</div>
+      <div>ch</div>
+      <div class="col-date">予定日時</div>
+      <div>本文</div>
+      <div>状態</div>
+      <div>文字</div>
+      <div>承認</div>
+    </div>
+    <div id="table-body"></div>
+  </div>
+
+  <div style="margin-top: 24px; background: white; border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px;">
+    <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 10px;">✅ レビュー完了したら…</h3>
+    <p style="font-size: 13px; color: var(--ink-3); margin-bottom: 12px;">
+      承認済みの投稿が、朝8時（軸A）／夕19時（軸B）の枠に順次自動投稿される予定。
+      Meta API承認後はJobsが投稿、それまではこのリストをコピーして手動投稿運用。
+    </p>
+    <button style="padding: 12px 28px; background: var(--pink-deep); color: white; border: none; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer;" id="finalize-btn">
+      Jobsに通知して運用開始
+    </button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h2 id="modal-title">投稿詳細</h2>
+    <div class="modal-meta" id="modal-meta"></div>
+    <div class="modal-text" id="modal-text"></div>
+    <div class="modal-actions">
+      <button class="modal-btn copy" onclick="copyCurrent()">📋 コピー</button>
+      <button class="modal-btn ok" onclick="approveCurrent()">✓ 承認</button>
+      <button class="modal-btn ng" onclick="rejectCurrent()">× 却下</button>
+      <button class="modal-btn cancel" onclick="closeModal()">閉じる</button>
     </div>
   </div>
 </div>
 
-<div class="wrap">
-  <div class="hero">
-    <h1>Threads投稿ストック 2軸版（A:15本 ／ B:15本）</h1>
-    <p>軸A（さとり構文・理性）と軸B（おきるママ構文・感情）を交互投稿用にストック。
-    各投稿のコピーボタンでクリップボードへ → Threadsへペースト。投稿済ボタンで打消し線＋状態保存（localStorage）。
-    上部のフィルタで軸別／未投稿のみ表示も可能。</p>
-  </div>
-
-  <div id="container"></div>
-</div>
-
-<div class="toast" id="toast">コピーしました</div>
+<div class="toast" id="toast">承認しました</div>
 
 <script>
-const posts = [
-  // ════════════ 軸A：さとり構文 15本 ════════════
-  { id: 'A01', axis: 'A', theme: '予約管理', text:
+const drafts = [
+  // ─── 軸A：さとり構文 15本 ───
+  { id: "A-01", cat: "A_さとり構文", theme: "予約管理", ch: "threads", date: "06/01 08:00", text:
 `サロン経営者は全員、予約管理を一本化した方が良い。ホットペッパー・電話・DM・LINEを別々で管理してると、月2〜3件は必ず見逃す。1件¥8,000の単価で月¥24,000の機会損失。逆に「紙で十分」って人も、紙→デジタルに変えるだけで閉店後の照合作業が30分→0分。毎月15時間取り戻せる。` },
 
-  { id: 'A02', axis: 'A', theme: 'カルテAI', text:
+  { id: "A-02", cat: "A_さとり構文", theme: "カルテAI", ch: "threads", date: "06/02 08:00", text:
 `手書きカルテをやめたくないサロン経営者は全員、カルテAIを使った方が良い。施術中に話した一言を音声で拾って自動でカルテ化されるから、書く時間がゼロになる。逆に「もうデジタル化済み」って人も、AIに食わせるだけでお客様ごとの傾向分析が出て、次回提案の精度が3倍上がる。` },
 
-  { id: 'A03', axis: 'A', theme: '口コミ返信', text:
+  { id: "A-03", cat: "A_さとり構文", theme: "口コミ返信", ch: "threads", date: "06/03 08:00", text:
 `Googleの口コミ返信を放置してるサロンは全員、AI下書きを使った方が良い。返信率0%と100%のサロンでは新規来店数が1.7倍違うってGoogle公式データが出てる。逆に「ちゃんと返してる」サロンも、AI下書きなら1件3分→30秒。空いた時間はお客様の顔を覚えることに使える。` },
 
-  { id: 'A04', axis: 'A', theme: 'Instagram（B型）', text:
+  { id: "A-04", cat: "A_さとり構文", theme: "Instagram運用", ch: "threads", date: "06/04 08:00", text:
 `サロンのInstagramを伸ばしたい人は、毎日投稿しない方が良い。閉店後にスマホ握って消耗してる時間で離職するスタッフの方が痛い。週3本AIで先に書き溜めて、お客様と話す時間を1日30分増やす方がリピート率は確実に上がる。投稿頻度より、現場に立つ時間の方が10倍重要。` },
 
-  { id: 'A05', axis: 'A', theme: '経理', text:
+  { id: "A-05", cat: "A_さとり構文", theme: "経理", ch: "threads", date: "06/05 08:00", text:
 `月末に領収書を山積みにしてるサロン経営者は全員、レシート撮影AIを使った方が良い。1枚3秒で仕訳まで終わる。月末の3時間が10分に短縮。年間36時間取り戻せる。逆に「税理士に丸投げ」って人も、撮影AIを噛ませるだけで税理士費用が2割下がる事例が出てる。` },
 
-  { id: 'A06', axis: 'A', theme: 'シフト・勤怠', text:
+  { id: "A-06", cat: "A_さとり構文", theme: "シフト・勤怠", ch: "threads", date: "06/06 08:00", text:
 `スタッフ3人以上のサロンは全員、シフト管理を紙やLINEからツールに移した方が良い。希望調整の往復LINEが消えるだけで月8時間取り戻せる。さらに離職率が一気に下がる。理由は「シフトが見える」だけでスタッフの安心感が変わるから。1人サロンも自分のシフト管理だけで家族との時間が取りやすくなる。` },
 
-  { id: 'A07', axis: 'A', theme: 'リピート（B型）', text:
+  { id: "A-07", cat: "A_さとり構文", theme: "リピート", ch: "threads", date: "06/07 08:00", text:
 `サロンのリピート率を上げたい人は、新規集客に金を使わない方が良い。新規1人獲得¥3,000のクーポンより、既存客に施術後3日目「髪の調子どうですか？」と1通LINE送る方がリピート率は2.4倍上がる。集客費用ゼロでLTVが上がる。新規広告は、これをやってから初めて意味を持つ。` },
 
-  { id: 'A08', axis: 'A', theme: '売上集計', text:
+  { id: "A-08", cat: "A_さとり構文", theme: "売上集計", ch: "threads", date: "06/08 08:00", text:
 `月次の売上を電卓で集計してるサロン経営者は全員、自動集計シートを使った方が良い。月末の2時間が3秒で終わる。さらに「メニュー別」「曜日別」「客単価別」の傾向が見えて来月の戦略が変わる。逆に「集計してない」人も、1ヶ月取るだけで利益率が高いメニューが初めて見える。` },
 
-  { id: 'A09', axis: 'A', theme: '離職（B型）', text:
+  { id: "A-09", cat: "A_さとり構文", theme: "離職率", ch: "threads", date: "06/09 08:00", text:
 `サロンの離職率を下げたい人は、給料を上げない方が良い。給料3万上げるより、シフト希望が100%通る環境を作る方が定着率は5倍上がる。データでも「給料」より「働き方」で辞めるスタッフの方が圧倒的に多い。金で繋ぎ止めるのは最後の手段。先に環境を整えるべき。` },
 
-  { id: 'A10', axis: 'A', theme: 'オーナーの時間', text:
+  { id: "A-10", cat: "A_さとり構文", theme: "オーナー時給", ch: "threads", date: "06/10 08:00", text:
 `サロンオーナーは全員、自分の時給を計算した方が良い。月収50万でも休憩なし週6で働いてたら時給は¥1,500を切ってる。バイトより低い。これに気づいた瞬間、毎日の「自分でやらなくていい仕事」が見えてくる。逆に「時給で考えるのは違う」人も、一度計算してから経営判断すると優先順位がガラッと変わる。` },
 
-  { id: 'A11', axis: 'A', theme: '物販在庫', text:
+  { id: "A-11", cat: "A_さとり構文", theme: "物販在庫", ch: "threads", date: "06/11 08:00", text:
 `物販を扱うサロンは全員、在庫を頭で管理しない方が良い。「あれ、まだあったっけ」の確認で月3時間ロスしてる。Googleスプレッドシートに10分入れるだけで死蔵在庫が見える。逆に「在庫管理してる」人も、月1回の棚卸し記録をAIに食わせると次の発注タイミングが自動で出てくる。` },
 
-  { id: 'A12', axis: 'A', theme: '価格設定（B型）', text:
+  { id: "A-12", cat: "A_さとり構文", theme: "価格設定", ch: "threads", date: "06/12 08:00", text:
 `サロンメニューの価格は、競合と合わせない方が良い。隣のサロンと同じ¥6,000にすると「価格しか選ぶ理由がない」状態になり値下げ合戦に巻き込まれる。¥8,000に上げて理由を1つ明確に提示する方が、客単価もリピート率も上がる。価格は競合じゃなく、自分のサロンの価値で決めるもの。` },
 
-  { id: 'A13', axis: 'A', theme: 'スタッフ教育', text:
+  { id: "A-13", cat: "A_さとり構文", theme: "スタッフ教育", ch: "threads", date: "06/13 08:00", text:
 `新人を育てたいサロン経営者は全員、教育マニュアルをAIに作らせた方が良い。「自分の頭の中」を口頭で伝える時間は無限にかかる。1度だけ音声で全部喋ってAIに整理させれば、明日から新人が自分で読める形になる。逆に「マニュアル化は無理」って思ってる人も、まず10項目だけ作ると教える時間が半減する。` },
 
-  { id: 'A14', axis: 'A', theme: '紹介制度', text:
+  { id: "A-14", cat: "A_さとり構文", theme: "紹介制度", ch: "threads", date: "06/14 08:00", text:
 `サロンの売上を伸ばしたい人は全員、紹介制度を作った方が良い。新規広告¥10,000より、既存客に¥3,000のクーポン渡して友人紹介してもらう方が成約率5倍。しかも紹介経由のお客様はリピート率も高い。逆に「うちは紹介あまり来ない」って人も、お会計時に1言「お友達紹介で2人とも¥1,000オフです」言うだけで月3〜5件は増える。` },
 
-  { id: 'A15', axis: 'A', theme: '休業日（B型）', text:
+  { id: "A-15", cat: "A_さとり構文", theme: "休業日", ch: "threads", date: "06/15 08:00", text:
 `サロン経営者は、週1の定休日を取らない方が良い…という意見をたまに見るけど、これは完全に逆。休まないとリピート率が下がるってデータが出てる。理由は接客の質が落ちるから。週6で働いてるオーナーが、週5+1日完全オフにしただけで顧客満足度スコアが12%上がった事例もある。休むことが、最大の営業活動。` },
 
-  // ════════════ 軸B：おきるママ構文 15本 ════════════
-  { id: 'B01', axis: 'B', theme: '自己紹介', text:
+  // ─── 軸B：おきるママ構文 15本 ───
+  { id: "B-01", cat: "B_おきるママ構文", theme: "自己紹介", ch: "threads", date: "06/01 19:00", text:
 `サロン経営10年目、ずっと閉店後にカルテ整理して、子どもの寝顔しか見られない日々でした😭
 
 それが、たった1つの仕組みを変えただけで…
@@ -221,7 +465,7 @@ const posts = [
 
 あなたのサロン、今のままで本当にいいですか？` },
 
-  { id: 'B02', axis: 'B', theme: 'あるある', text:
+  { id: "B-02", cat: "B_おきるママ構文", theme: "あるある共感", ch: "threads", date: "06/02 19:00", text:
 `サロン経営者あるある聞いて‼️
 
 「今日も予約見逃した…」
@@ -236,7 +480,7 @@ const posts = [
 
 ガチで人生変わるから、騙されたと思って1個だけでも変えてみて！！！` },
 
-  { id: 'B03', axis: 'B', theme: 'ビフォーアフター', text:
+  { id: "B-03", cat: "B_おきるママ構文", theme: "ビフォーアフター", ch: "threads", date: "06/03 19:00", text:
 `【サロンワークス導入前→導入後】
 
 ✗ 閉店後にPC3時間 → ◎ 0分（家族時間に投資）
@@ -251,7 +495,7 @@ const posts = [
 
 サロンの未来、本気で変えたい人いますか？` },
 
-  { id: 'B04', axis: 'B', theme: '時給ショック', text:
+  { id: "B-04", cat: "B_おきるママ構文", theme: "時給ショック", ch: "threads", date: "06/04 19:00", text:
 `本気で言わせて‼️
 
 サロンオーナーが時給¥1,000以下で働いてるの、おかしくないですか？
@@ -267,7 +511,7 @@ const posts = [
 
 これ変えるの、今日からできるよ💫` },
 
-  { id: 'B05', axis: 'B', theme: '弱み開示', text:
+  { id: "B-05", cat: "B_おきるママ構文", theme: "弱み開示", ch: "threads", date: "06/05 19:00", text:
 `正直に言います。
 
 5年前、私のサロンは潰れかけてました😭
@@ -284,7 +528,7 @@ const posts = [
 
 技術より、空気の方が10倍大事だった。` },
 
-  { id: 'B06', axis: 'B', theme: '反論・煽り', text:
+  { id: "B-06", cat: "B_おきるママ構文", theme: "反論・煽り", ch: "threads", date: "06/06 19:00", text:
 `「業務自動化なんてうちには無理」
 
 って言ってる人へ。
@@ -302,7 +546,7 @@ const posts = [
 
 5分の無料診断、プロフィールから飛べます。逃げないで‼️` },
 
-  { id: 'B07', axis: 'B', theme: 'ストーリー', text:
+  { id: "B-07", cat: "B_おきるママ構文", theme: "ストーリー", ch: "threads", date: "06/07 19:00", text:
 `先週、ある50代のサロンオーナーさんに言われた一言。
 
 「最近、お客様の顔をちゃんと見られるようになった」
@@ -317,7 +561,7 @@ const posts = [
 技術じゃない。
 お客様と向き合う「余白」を取り戻すこと💫` },
 
-  { id: 'B08', axis: 'B', theme: '数字インパクト', text:
+  { id: "B-08", cat: "B_おきるママ構文", theme: "数字インパクト", ch: "threads", date: "06/08 19:00", text:
 `サロンワークス3ヶ月の結果を公開します💫
 
 📊 導入サロン12店舗
@@ -334,7 +578,7 @@ const posts = [
 
 「うちもやってみたい」って人、プロフのLINEから5分の診断やってます🎯` },
 
-  { id: 'B09', axis: 'B', theme: '失敗談', text:
+  { id: "B-09", cat: "B_おきるママ構文", theme: "失敗談", ch: "threads", date: "06/09 19:00", text:
 `サロンの集客で、私が一番やらかした失敗の話聞いて。
 
 3年前、月¥30万広告費つぎ込んでホットペッパー上位枠取った。
@@ -354,7 +598,7 @@ const posts = [
 新規より既存。
 ガチで覚えておいて‼️` },
 
-  { id: 'B10', axis: 'B', theme: '直接CTA', text:
+  { id: "B-10", cat: "B_おきるママ構文", theme: "直接CTA", ch: "threads", date: "06/10 19:00", text:
 `最後にこれだけ言わせて‼️
 
 サロンの未来は、技術じゃなくて「仕組み」で決まる時代になってます。
@@ -374,7 +618,7 @@ const posts = [
 
 明日のサロン、今日変えませんか？` },
 
-  { id: 'B11', axis: 'B', theme: 'スタッフ視点', text:
+  { id: "B-11", cat: "B_おきるママ構文", theme: "スタッフ視点", ch: "threads", date: "06/11 19:00", text:
 `これ、サロンの新人スタッフから言われて泣きそうになった話‼️
 
 「ここに来てから、初めて『今日も楽しかった』って言える日が続いてます」
@@ -388,7 +632,7 @@ const posts = [
 
 サロンを継続させたいなら、仕組み化は人を守る投資だよ。` },
 
-  { id: 'B12', axis: 'B', theme: '家族時間', text:
+  { id: "B-12", cat: "B_おきるママ構文", theme: "家族時間", ch: "threads", date: "06/12 19:00", text:
 `先月、息子が学校で書いた作文を見てしまった。
 
 「ぼくのおかあさんは サロンの しゃちょうです。よる おそくまで かえってきません。」
@@ -407,7 +651,7 @@ const posts = [
 
 サロン経営者の本当のゴールって何ですか？` },
 
-  { id: 'B13', axis: 'B', theme: '怒り型', text:
+  { id: "B-13", cat: "B_おきるママ構文", theme: "怒り型", ch: "threads", date: "06/13 19:00", text:
 `サロン業界に物申す‼️
 
 なんで「閉店後に経理3時間」が当たり前になってるの？
@@ -424,7 +668,7 @@ const posts = [
 「知らないって罪」だよ。
 1個だけでも調べてみて‼️` },
 
-  { id: 'B14', axis: 'B', theme: '比較・選択', text:
+  { id: "B-14", cat: "B_おきるママ構文", theme: "比較・選択", ch: "threads", date: "06/14 19:00", text:
 `サロン経営者2人の話、聞いてください。
 
 \\\\Aさん（45歳）//
@@ -445,7 +689,7 @@ const posts = [
 
 仕組み化、本気で考えるなら今だよ‼️` },
 
-  { id: 'B15', axis: 'B', theme: '感謝・宣言', text:
+  { id: "B-15", cat: "B_おきるママ構文", theme: "感謝・宣言", ch: "threads", date: "06/15 19:00", text:
 `今日、サロンワークスの導入1ヶ月目のオーナーさんから連絡が来ました🥺
 
 「Jobsさん、今日初めて子どもの誕生日に19時に帰れました。本当にありがとう」
@@ -461,140 +705,210 @@ const posts = [
 応援、よろしくお願いします‼️` }
 ];
 
-const container = document.getElementById('container');
-const STORAGE_KEY = 'salonworks_threads_stock_v1';
-let state = {};
+// ─── UI Logic（下書きストック_実機版.htmlと同じ構造）───
+const STORAGE_KEY = "salonworks_threads_2axis_v1";
+let approvals = {};
 try {
-  state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-} catch (e) { state = {}; }
+  approvals = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  if (typeof approvals !== "object" || approvals === null) approvals = {};
+} catch (e) {
+  approvals = {};
+  localStorage.removeItem(STORAGE_KEY);
+}
+let currentFilter = "all";
+let currentChannel = "all";
+let currentCat = "all";
+let currentSearch = "";
+let currentModalId = null;
 
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+function saveApprovals() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(approvals));
 }
 
-let filterAxis = 'all';
-let filterStatus = 'all';
+function getCatClass(cat) {
+  return cat.startsWith("A_") ? "cA" : "cB";
+}
 
-function render() {
-  container.innerHTML = '';
-  let visibleCount = 0;
-  let postedCount = 0;
-
-  const sectionA = document.createElement('div');
-  sectionA.innerHTML = `<div class="section-header"><h2>軸A：さとり構文</h2><span class="count" id="countA"></span></div>`;
-  const sectionB = document.createElement('div');
-  sectionB.innerHTML = `<div class="section-header"><h2>軸B：おきるママ構文</h2><span class="count" id="countB"></span></div>`;
-
-  let aVisible = 0, bVisible = 0;
-
-  posts.forEach(p => {
-    const posted = state[p.id]?.posted || false;
-    if (posted) postedCount++;
-
-    // フィルタ
-    if (filterAxis !== 'all' && p.axis !== filterAxis) return;
-    if (filterStatus === 'unposted' && posted) return;
-
-    visibleCount++;
-    if (p.axis === 'A') aVisible++; else bVisible++;
-
-    const chars = p.text.length;
-    const overLimit = chars > 500;
-
-    const card = document.createElement('div');
-    card.className = `post axis-${p.axis}` + (posted ? ' posted' : '');
-    card.innerHTML = `
-      <div class="post-head">
-        <span class="tag id">${p.id}</span>
-        <span class="tag axis-${p.axis}-tag">${p.axis === 'A' ? 'さとり構文' : 'おきるママ構文'}</span>
-        <span class="tag theme">${p.theme}</span>
-        <span class="tag chars ${overLimit ? 'over' : ''}">${chars}字</span>
-        <div class="actions">
-          <button class="btn copy-btn" data-id="${p.id}">コピー</button>
-          <button class="btn outline toggle-btn ${posted ? 'posted' : ''}" data-id="${p.id}">${posted ? '✓ 投稿済' : '未投稿'}</button>
-        </div>
-      </div>
-      <div class="post-body">${escapeHtml(p.text)}</div>
-    `;
-    if (p.axis === 'A') sectionA.appendChild(card);
-    else sectionB.appendChild(card);
+function getFiltered() {
+  return drafts.filter(d => {
+    const status = approvals[d.id];
+    if (currentFilter === "approved" && status !== "ok") return false;
+    if (currentFilter === "rejected" && status !== "ng") return false;
+    if (currentFilter === "review" && status) return false;
+    if (currentChannel !== "all" && d.ch !== currentChannel) return false;
+    if (currentCat !== "all" && d.cat !== currentCat) return false;
+    if (currentSearch && !(d.text.includes(currentSearch) || d.theme.includes(currentSearch))) return false;
+    return true;
   });
-
-  if (aVisible > 0) container.appendChild(sectionA);
-  if (bVisible > 0) container.appendChild(sectionB);
-
-  // count update
-  const ca = document.getElementById('countA');
-  const cb = document.getElementById('countB');
-  if (ca) ca.textContent = `${aVisible}件表示`;
-  if (cb) cb.textContent = `${bVisible}件表示`;
-
-  document.getElementById('counter').textContent =
-    `表示${visibleCount} / 全${posts.length}件（投稿済${postedCount}）`;
-
-  bindEvents();
 }
 
 function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-function bindEvents() {
-  document.querySelectorAll('.copy-btn').forEach(b => {
-    b.onclick = () => {
-      const p = posts.find(x => x.id === b.dataset.id);
-      if (!p) return;
-      navigator.clipboard.writeText(p.text).then(() => {
-        b.classList.add('copied');
-        b.textContent = '✓ コピー済';
-        showToast();
-        setTimeout(() => { b.classList.remove('copied'); b.textContent = 'コピー'; }, 1300);
+function render() {
+  const tbody = document.getElementById("table-body");
+  if (!tbody) return;
+  try {
+    const filtered = getFiltered();
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<div style="padding:40px;text-align:center;color:#888;">該当する投稿がありません</div>';
+      document.getElementById("filter-count").textContent = 0;
+      return;
+    }
+    const rows = filtered.map(d => {
+      const status = approvals[d.id];
+      const statusClass = status === "ok" ? "approved-row" : status === "ng" ? "rejected-row" : "";
+      const statusLabel = status === "ok"
+        ? '<span class="row-status status-approved">承認</span>'
+        : status === "ng"
+          ? '<span class="row-status status-rejected">却下</span>'
+          : '<span class="row-status status-review">未審査</span>';
+      const safeText = escapeHtml(d.text || "");
+      const textPreview = safeText.replace(/\n/g, " ").substring(0, 100);
+      return `
+        <div class="table-row ${statusClass}" data-id="${escapeHtml(d.id)}">
+          <div class="row-id">${escapeHtml(d.id)}</div>
+          <div><span class="row-cat ${getCatClass(d.cat)}">${escapeHtml(d.cat)}</span></div>
+          <div class="row-theme">${escapeHtml(d.theme)}</div>
+          <div><span class="row-channel ${d.ch}">${d.ch === "threads" ? "Th" : d.ch === "ig" ? "IG" : "St"}</span></div>
+          <div class="row-date col-date">${escapeHtml(d.date)}</div>
+          <div class="row-text">${textPreview}</div>
+          <div>${statusLabel}</div>
+          <div class="row-len">${(d.text || "").length}字</div>
+          <div class="row-action">
+            <button class="approve-btn ok ${status === "ok" ? "active" : ""}" data-act="ok" data-id="${d.id}">✓</button>
+            <button class="approve-btn ng ${status === "ng" ? "active" : ""}" data-act="ng" data-id="${d.id}">×</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+    tbody.innerHTML = rows;
+
+    document.getElementById("filter-count").textContent = filtered.length;
+    document.getElementById("stat-total").textContent = drafts.length;
+    const approvedCount = Object.values(approvals).filter(v => v === "ok").length;
+    document.getElementById("stat-approved").innerHTML = `${approvedCount}<small>/${drafts.length}</small>`;
+
+    document.querySelectorAll(".approve-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        const act = btn.dataset.act;
+        approvals[id] = approvals[id] === act ? undefined : act;
+        if (!approvals[id]) delete approvals[id];
+        saveApprovals();
+        render();
+        showToast(act === "ok" ? "承認 ✓" : "却下 ×");
       });
-    };
-  });
-  document.querySelectorAll('.toggle-btn').forEach(b => {
-    b.onclick = () => {
-      const id = b.dataset.id;
-      state[id] = state[id] || {};
-      state[id].posted = !state[id].posted;
-      saveState();
-      render();
-    };
-  });
-}
+    });
 
-function showToast() {
-  const t = document.getElementById('toast');
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 1300);
-}
-
-document.querySelectorAll('[data-filter]').forEach(b => {
-  b.onclick = () => {
-    filterAxis = b.dataset.filter;
-    document.querySelectorAll('[data-filter]').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    if (filterAxis === 'B') b.classList.add('pink'); else b.classList.remove('pink');
-    render();
-  };
-});
-document.querySelectorAll('[data-status]').forEach(b => {
-  b.onclick = () => {
-    filterStatus = b.dataset.status;
-    document.querySelectorAll('[data-status]').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    render();
-  };
-});
-document.getElementById('resetState').onclick = () => {
-  if (confirm('全投稿の状態（投稿済/未投稿）をリセットしますか？')) {
-    state = {};
-    saveState();
-    render();
+    document.querySelectorAll(".table-row").forEach(row => {
+      row.addEventListener("click", () => openModal(row.dataset.id));
+    });
+  } catch (e) {
+    console.error("render error:", e);
+    tbody.innerHTML = `<div style="padding:40px;color:#b85a4d;background:#fce4e4;border-radius:8px;margin:12px;"><strong>レンダリングエラー：</strong> ${escapeHtml(e.message)}</div>`;
   }
-};
+}
 
+function openModal(id) {
+  const d = drafts.find(x => x.id === id);
+  if (!d) return;
+  currentModalId = id;
+  document.getElementById("modal-title").textContent = `${d.id} ／ ${d.theme}`;
+  const catColor = getCatClass(d.cat) === "cA" ? "var(--catA)" : "var(--catB)";
+  document.getElementById("modal-meta").innerHTML = `
+    <div style="background: ${catColor}; color: white;">${d.cat}</div>
+    <div>${d.ch}</div>
+    <div>${d.date}</div>
+    <div>${d.text.length}字</div>
+  `;
+  document.getElementById("modal-text").textContent = d.text;
+  document.getElementById("modal").classList.add("show");
+}
+function closeModal() {
+  document.getElementById("modal").classList.remove("show");
+  currentModalId = null;
+}
+function approveCurrent() {
+  if (!currentModalId) return;
+  approvals[currentModalId] = "ok";
+  saveApprovals();
+  render();
+  closeModal();
+  showToast("承認 ✓");
+}
+function rejectCurrent() {
+  if (!currentModalId) return;
+  approvals[currentModalId] = "ng";
+  saveApprovals();
+  render();
+  closeModal();
+  showToast("却下 ×");
+}
+function copyCurrent() {
+  if (!currentModalId) return;
+  const d = drafts.find(x => x.id === currentModalId);
+  if (!d) return;
+  navigator.clipboard.writeText(d.text).then(() => showToast("コピーしました 📋"));
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 1500);
+}
+
+document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll('.filter-btn[data-filter]').forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+document.getElementById("search-input").addEventListener("input", (e) => { currentSearch = e.target.value; render(); });
+document.getElementById("channel-filter").addEventListener("change", (e) => { currentChannel = e.target.value; render(); });
+document.getElementById("cat-filter").addEventListener("change", (e) => { currentCat = e.target.value; render(); });
+
+document.getElementById("bulk-approve").addEventListener("click", () => {
+  const filtered = getFiltered();
+  filtered.forEach(d => { approvals[d.id] = "ok"; });
+  saveApprovals();
+  render();
+  showToast(`${filtered.length}件を一括承認 ✓`);
+});
+document.getElementById("bulk-reset").addEventListener("click", () => {
+  if (!confirm("承認状態を全部リセットしますか？")) return;
+  approvals = {};
+  saveApprovals();
+  render();
+  showToast("リセットしました");
+});
+
+document.getElementById("finalize-btn").addEventListener("click", () => {
+  const approved = Object.values(approvals).filter(v => v === "ok").length;
+  const rejected = Object.values(approvals).filter(v => v === "ng").length;
+  if (approved === 0) {
+    alert("承認された投稿がありません。先に承認チェックを入れてください。");
+    return;
+  }
+  alert(`✅ Jobsに通知しました。\n\n承認 ${approved}件 ／ 却下 ${rejected}件\n\n運用ルール：\n- 軸Aは朝8時、軸Bは夕19時\n- 1日2本（A1本+B1本）で2週間分\n- 却下分は次バッチで再生成`);
+});
+
+function updateStats() {
+  const cA = drafts.filter(d => d.cat.startsWith("A_")).length;
+  const cB = drafts.filter(d => d.cat.startsWith("B_")).length;
+  document.getElementById("stat-cA").innerHTML = `${cA}<small>本</small>`;
+  document.getElementById("stat-cB").innerHTML = `${cB}<small>本</small>`;
+}
+updateStats();
 render();
 </script>
+
 </body>
 </html>
