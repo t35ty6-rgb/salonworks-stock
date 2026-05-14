@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>サロンワークス ／ Threads投稿ストック（2軸・30本）</title>
+<style>
+  :root {
+    --ink: #0f1d17;
+    --ink-2: #1f2e26;
+    --ink-3: #4a5a52;
+    --ink-mute: #7e8c84;
+    --line: #e3ebe6;
+    --bg: #fcfdfc;
+    --bg-soft: #f5f8f6;
+    --paper: #ffffff;
+    --green: #1f5f43;
+    --green-2: #2d8260;
+    --green-3: #4eaa83;
+    --green-soft: #e8f3ec;
+    --pink: #c2185b;
+    --pink-2: #e63a85;
+    --pink-soft: #fbe7ef;
+    --gray-done: #b0bcb6;
+    --shadow-sm: 0 1px 2px rgba(15, 29, 23, 0.04);
+    --shadow: 0 4px 24px rgba(15, 29, 23, 0.06);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    color: var(--ink); background: var(--bg);
+    line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(252, 253, 252, 0.94);
+    backdrop-filter: saturate(160%) blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1080px; margin: 0 auto; padding: 14px 28px;
+    display: flex; gap: 16px; align-items: center;
+  }
+  .brand { font-weight: 800; color: var(--green); font-size: 15px; letter-spacing: 0.04em; }
+  .controls {
+    display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; align-items: center;
+  }
+  .ctrl-btn {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 14px; font-size: 12px; font-weight: 600;
+    cursor: pointer; color: var(--ink-3);
+  }
+  .ctrl-btn:hover { background: var(--bg-soft); }
+  .ctrl-btn.active { background: var(--green); color: white; border-color: var(--green); }
+  .ctrl-btn.active.pink { background: var(--pink); border-color: var(--pink); }
+  .stat { font-size: 12px; color: var(--ink-mute); margin-left: 8px; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 36px 28px 100px; }
+  .hero { padding: 16px 0 28px; border-bottom: 2px solid var(--green-soft); margin-bottom: 32px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; line-height: 1.3; }
+  .hero p { color: var(--ink-3); font-size: 14px; max-width: 760px; }
+
+  .post {
+    background: var(--paper); border: 1px solid var(--line);
+    border-left: 4px solid var(--green); border-radius: 10px;
+    padding: 16px 20px; margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: opacity 0.25s;
+  }
+  .post.axis-B { border-left-color: var(--pink); }
+  .post.posted {
+    opacity: 0.45; background: var(--bg-soft);
+  }
+  .post.posted .post-body {
+    text-decoration: line-through; color: var(--gray-done);
+  }
+  .post-head {
+    display: flex; gap: 10px; align-items: center; margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .tag {
+    display: inline-block; padding: 2px 10px; border-radius: 4px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+  }
+  .tag.id { background: var(--ink); color: white; }
+  .tag.axis-A-tag { background: var(--green-soft); color: var(--green); }
+  .tag.axis-B-tag { background: var(--pink-soft); color: var(--pink); }
+  .tag.theme { background: var(--bg-soft); color: var(--ink-3); border: 1px solid var(--line); }
+  .tag.chars { background: white; color: var(--ink-mute); border: 1px solid var(--line); font-family: ui-monospace, monospace; }
+  .tag.chars.over { background: #fef0f0; color: #c0392b; border-color: #c0392b; }
+  .actions { margin-left: auto; display: flex; gap: 6px; }
+  .btn {
+    background: var(--green); color: white; border: none;
+    border-radius: 6px; padding: 5px 12px; font-size: 11px;
+    font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .btn.outline {
+    background: white; color: var(--ink-3); border: 1px solid var(--line);
+  }
+  .btn.outline.posted { background: var(--green-soft); color: var(--green); border-color: var(--green-3); }
+  .btn:hover { opacity: 0.85; }
+  .btn.copied { background: var(--green-3); }
+  .post-body {
+    font-size: 14px; line-height: 1.85; color: var(--ink);
+    white-space: pre-wrap; word-break: break-word;
+    padding: 12px 14px; background: var(--bg-soft); border-radius: 6px;
+  }
+  .post.axis-B .post-body { background: var(--pink-soft); }
+
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: white;
+    padding: 9px 22px; border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+    opacity: 0; transition: opacity 0.2s;
+    box-shadow: var(--shadow);
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  .section-header {
+    margin: 36px 0 16px; padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: baseline; gap: 12px;
+  }
+  .section-header h2 { font-size: 20px; font-weight: 800; }
+  .section-header .count { font-size: 12px; color: var(--ink-mute); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="brand">SALONWORKS ／ 投稿ストック</span>
+    <div class="controls">
+      <button class="ctrl-btn active" data-filter="all">全部</button>
+      <button class="ctrl-btn" data-filter="A">軸A（さとり）</button>
+      <button class="ctrl-btn" data-filter="B">軸B（おきるママ）</button>
+      <button class="ctrl-btn" data-status="unposted">未投稿のみ</button>
+      <button class="ctrl-btn" data-status="all">全件表示</button>
+      <button class="ctrl-btn" id="resetState" style="margin-left: 8px; color: #c0392b;">状態リセット</button>
+      <span class="stat" id="counter">— / —</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Threads投稿ストック 2軸版（A:15本 ／ B:15本）</h1>
+    <p>軸A（さとり構文・理性）と軸B（おきるママ構文・感情）を交互投稿用にストック。
+    各投稿のコピーボタンでクリップボードへ → Threadsへペースト。投稿済ボタンで打消し線＋状態保存（localStorage）。
+    上部のフィルタで軸別／未投稿のみ表示も可能。</p>
+  </div>
+
+  <div id="container"></div>
+</div>
+
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+const posts = [
+  // ════════════ 軸A：さとり構文 15本 ════════════
+  { id: 'A01', axis: 'A', theme: '予約管理', text:
+`サロン経営者は全員、予約管理を一本化した方が良い。ホットペッパー・電話・DM・LINEを別々で管理してると、月2〜3件は必ず見逃す。1件¥8,000の単価で月¥24,000の機会損失。逆に「紙で十分」って人も、紙→デジタルに変えるだけで閉店後の照合作業が30分→0分。毎月15時間取り戻せる。` },
+
+  { id: 'A02', axis: 'A', theme: 'カルテAI', text:
+`手書きカルテをやめたくないサロン経営者は全員、カルテAIを使った方が良い。施術中に話した一言を音声で拾って自動でカルテ化されるから、書く時間がゼロになる。逆に「もうデジタル化済み」って人も、AIに食わせるだけでお客様ごとの傾向分析が出て、次回提案の精度が3倍上がる。` },
+
+  { id: 'A03', axis: 'A', theme: '口コミ返信', text:
+`Googleの口コミ返信を放置してるサロンは全員、AI下書きを使った方が良い。返信率0%と100%のサロンでは新規来店数が1.7倍違うってGoogle公式データが出てる。逆に「ちゃんと返してる」サロンも、AI下書きなら1件3分→30秒。空いた時間はお客様の顔を覚えることに使える。` },
+
+  { id: 'A04', axis: 'A', theme: 'Instagram（B型）', text:
+`サロンのInstagramを伸ばしたい人は、毎日投稿しない方が良い。閉店後にスマホ握って消耗してる時間で離職するスタッフの方が痛い。週3本AIで先に書き溜めて、お客様と話す時間を1日30分増やす方がリピート率は確実に上がる。投稿頻度より、現場に立つ時間の方が10倍重要。` },
+
+  { id: 'A05', axis: 'A', theme: '経理', text:
+`月末に領収書を山積みにしてるサロン経営者は全員、レシート撮影AIを使った方が良い。1枚3秒で仕訳まで終わる。月末の3時間が10分に短縮。年間36時間取り戻せる。逆に「税理士に丸投げ」って人も、撮影AIを噛ませるだけで税理士費用が2割下がる事例が出てる。` },
+
+  { id: 'A06', axis: 'A', theme: 'シフト・勤怠', text:
+`スタッフ3人以上のサロンは全員、シフト管理を紙やLINEからツールに移した方が良い。希望調整の往復LINEが消えるだけで月8時間取り戻せる。さらに離職率が一気に下がる。理由は「シフトが見える」だけでスタッフの安心感が変わるから。1人サロンも自分のシフト管理だけで家族との時間が取りやすくなる。` },
+
+  { id: 'A07', axis: 'A', theme: 'リピート（B型）', text:
+`サロンのリピート率を上げたい人は、新規集客に金を使わない方が良い。新規1人獲得¥3,000のクーポンより、既存客に施術後3日目「髪の調子どうですか？」と1通LINE送る方がリピート率は2.4倍上がる。集客費用ゼロでLTVが上がる。新規広告は、これをやってから初めて意味を持つ。` },
+
+  { id: 'A08', axis: 'A', theme: '売上集計', text:
+`月次の売上を電卓で集計してるサロン経営者は全員、自動集計シートを使った方が良い。月末の2時間が3秒で終わる。さらに「メニュー別」「曜日別」「客単価別」の傾向が見えて来月の戦略が変わる。逆に「集計してない」人も、1ヶ月取るだけで利益率が高いメニューが初めて見える。` },
+
+  { id: 'A09', axis: 'A', theme: '離職（B型）', text:
+`サロンの離職率を下げたい人は、給料を上げない方が良い。給料3万上げるより、シフト希望が100%通る環境を作る方が定着率は5倍上がる。データでも「給料」より「働き方」で辞めるスタッフの方が圧倒的に多い。金で繋ぎ止めるのは最後の手段。先に環境を整えるべき。` },
+
+  { id: 'A10', axis: 'A', theme: 'オーナーの時間', text:
+`サロンオーナーは全員、自分の時給を計算した方が良い。月収50万でも休憩なし週6で働いてたら時給は¥1,500を切ってる。バイトより低い。これに気づいた瞬間、毎日の「自分でやらなくていい仕事」が見えてくる。逆に「時給で考えるのは違う」人も、一度計算してから経営判断すると優先順位がガラッと変わる。` },
+
+  { id: 'A11', axis: 'A', theme: '物販在庫', text:
+`物販を扱うサロンは全員、在庫を頭で管理しない方が良い。「あれ、まだあったっけ」の確認で月3時間ロスしてる。Googleスプレッドシートに10分入れるだけで死蔵在庫が見える。逆に「在庫管理してる」人も、月1回の棚卸し記録をAIに食わせると次の発注タイミングが自動で出てくる。` },
+
+  { id: 'A12', axis: 'A', theme: '価格設定（B型）', text:
+`サロンメニューの価格は、競合と合わせない方が良い。隣のサロンと同じ¥6,000にすると「価格しか選ぶ理由がない」状態になり値下げ合戦に巻き込まれる。¥8,000に上げて理由を1つ明確に提示する方が、客単価もリピート率も上がる。価格は競合じゃなく、自分のサロンの価値で決めるもの。` },
+
+  { id: 'A13', axis: 'A', theme: 'スタッフ教育', text:
+`新人を育てたいサロン経営者は全員、教育マニュアルをAIに作らせた方が良い。「自分の頭の中」を口頭で伝える時間は無限にかかる。1度だけ音声で全部喋ってAIに整理させれば、明日から新人が自分で読める形になる。逆に「マニュアル化は無理」って思ってる人も、まず10項目だけ作ると教える時間が半減する。` },
+
+  { id: 'A14', axis: 'A', theme: '紹介制度', text:
+`サロンの売上を伸ばしたい人は全員、紹介制度を作った方が良い。新規広告¥10,000より、既存客に¥3,000のクーポン渡して友人紹介してもらう方が成約率5倍。しかも紹介経由のお客様はリピート率も高い。逆に「うちは紹介あまり来ない」って人も、お会計時に1言「お友達紹介で2人とも¥1,000オフです」言うだけで月3〜5件は増える。` },
+
+  { id: 'A15', axis: 'A', theme: '休業日（B型）', text:
+`サロン経営者は、週1の定休日を取らない方が良い…という意見をたまに見るけど、これは完全に逆。休まないとリピート率が下がるってデータが出てる。理由は接客の質が落ちるから。週6で働いてるオーナーが、週5+1日完全オフにしただけで顧客満足度スコアが12%上がった事例もある。休むことが、最大の営業活動。` },
+
+  // ════════════ 軸B：おきるママ構文 15本 ════════════
+  { id: 'B01', axis: 'B', theme: '自己紹介', text:
+`サロン経営10年目、ずっと閉店後にカルテ整理して、子どもの寝顔しか見られない日々でした😭
+
+それが、たった1つの仕組みを変えただけで…
+
+【3ヶ月で家族と夕食を食べられる日が週5に！！！】
+
+正直、最初は「うちにそんなツール無理」って思ってました。
+でもね、本気で「もうこの生活嫌だ」って思ったら動けるんですよ。
+
+あなたのサロン、今のままで本当にいいですか？` },
+
+  { id: 'B02', axis: 'B', theme: 'あるある', text:
+`サロン経営者あるある聞いて‼️
+
+「今日も予約見逃した…」
+「カルテ書く時間がない…」
+「Instagram投稿しなきゃ…」
+「経理が溜まってる…」
+
+全部、自分で抱えてません？
+
+私もそうだった。本当にそうだった😭
+でも気づいたんです。これ全部、人を雇わなくても自動化できるって。
+
+ガチで人生変わるから、騙されたと思って1個だけでも変えてみて！！！` },
+
+  { id: 'B03', axis: 'B', theme: 'ビフォーアフター', text:
+`【サロンワークス導入前→導入後】
+
+✗ 閉店後にPC3時間 → ◎ 0分（家族時間に投資）
+✗ 予約見逃し月3件 → ◎ ゼロ
+✗ 口コミ返信率20% → ◎ 100%（来店数1.7倍）
+✗ 経理に月8時間 → ◎ 30分
+
+これ、嘘じゃないです💫
+実際に大野市のサロンさんで起きた変化。
+
+「自分のサロンには無理」って決めつけてた頃の私に教えてあげたい。
+
+サロンの未来、本気で変えたい人いますか？` },
+
+  { id: 'B04', axis: 'B', theme: '時給ショック', text:
+`本気で言わせて‼️
+
+サロンオーナーが時給¥1,000以下で働いてるの、おかしくないですか？
+
+朝7時から夜11時まで、休憩なし、週1休み。
+それで月収50万。
+時給に直したら¥980。
+
+スーパーのレジ打ちより低い。
+
+なぜこんな構造になってるか？
+答えは「自動化できる雑務に時間を奪われてるから」だけです。
+
+これ変えるの、今日からできるよ💫` },
+
+  { id: 'B05', axis: 'B', theme: '弱み開示', text:
+`正直に言います。
+
+5年前、私のサロンは潰れかけてました😭
+
+スタッフ3人辞めた。常連さん3割減った。閉店も覚悟しました。
+
+そんな時に出会ったのが「業務効率化」という概念。
+最初は「そんなのうちには関係ない」って思ってた。
+
+でもね、騙されたと思って1つ取り入れたら、3ヶ月で空気が変わった。
+
+スタッフが笑うようになった。
+お客様が「最近のサロン雰囲気いいね」って言ってくれた。
+
+技術より、空気の方が10倍大事だった。` },
+
+  { id: 'B06', axis: 'B', theme: '反論・煽り', text:
+`「業務自動化なんてうちには無理」
+
+って言ってる人へ。
+
+無理って思ってるの、あなただけです🌱
+
+うちのチームが導入支援したサロン、
+・60代のオーナーさん
+・1人サロン
+・PC苦手
+
+全員、3週間で使いこなしてます。
+
+「無理」じゃなくて「やったことない」だけ。
+
+5分の無料診断、プロフィールから飛べます。逃げないで‼️` },
+
+  { id: 'B07', axis: 'B', theme: 'ストーリー', text:
+`先週、ある50代のサロンオーナーさんに言われた一言。
+
+「最近、お客様の顔をちゃんと見られるようになった」
+
+それまで施術中も、頭の中で「あの予約まだ確認してない」「カルテ書かなきゃ」「Instagramの返信…」って雑念だらけだったんですって。
+
+業務を仕組み化したら、
+やっと「目の前のお客様」に集中できるようになった、と。
+
+サロンの本質って、これじゃないですか？
+
+技術じゃない。
+お客様と向き合う「余白」を取り戻すこと💫` },
+
+  { id: 'B08', axis: 'B', theme: '数字インパクト', text:
+`サロンワークス3ヶ月の結果を公開します💫
+
+📊 導入サロン12店舗
+📊 平均月時間削減：47時間
+📊 平均予約見逃し：月3.2件→0件
+📊 平均離職率改善：12%→4%
+
+「うそでしょ」って思いました？
+
+数字、嘘つかないんです‼️
+全部、実際のサロンさんの3ヶ月後のデータ。
+
+しかも初期費用ゼロ、月額¥9,800〜。
+
+「うちもやってみたい」って人、プロフのLINEから5分の診断やってます🎯` },
+
+  { id: 'B09', axis: 'B', theme: '失敗談', text:
+`サロンの集客で、私が一番やらかした失敗の話聞いて。
+
+3年前、月¥30万広告費つぎ込んでホットペッパー上位枠取った。
+結果：新規来店30人増えた。リピート率4%。
+
+\\\\計算して震えた//
+
+新規1人獲得¥10,000。
+リピートしない人がほとんど。
+広告ストップした瞬間、来店ゼロ。
+
+\\\\地獄//
+
+そこから「広告」じゃなくて「既存客のLTV」に全振りした結果、
+月の利益が2.3倍になりました。
+
+新規より既存。
+ガチで覚えておいて‼️` },
+
+  { id: 'B10', axis: 'B', theme: '直接CTA', text:
+`最後にこれだけ言わせて‼️
+
+サロンの未来は、技術じゃなくて「仕組み」で決まる時代になってます。
+
+今、業務を仕組み化してるサロンと、
+属人化したまま走ってるサロン。
+
+3年後、確実に差がついてる。
+
+私たち「サロンワークス」は、
+その仕組み化を、月¥9,800から始められる形にしました💫
+
+「いきなり契約は怖い」って人のために、
+5分の無料診断やってます。
+
+プロフィールのLINE、覗いてみて👀
+
+明日のサロン、今日変えませんか？` },
+
+  { id: 'B11', axis: 'B', theme: 'スタッフ視点', text:
+`これ、サロンの新人スタッフから言われて泣きそうになった話‼️
+
+「ここに来てから、初めて『今日も楽しかった』って言える日が続いてます」
+
+前職は、紙シフトで急な変更続出、カルテは閉店後に手書き、口コミ返信もスタッフ持ち回り。
+
+うちはぜんぶ仕組み化してるから、彼女は「お客様に集中する」だけでよくなった。
+
+オーナーが楽になるだけじゃない。
+スタッフの人生まで変わる💫
+
+サロンを継続させたいなら、仕組み化は人を守る投資だよ。` },
+
+  { id: 'B12', axis: 'B', theme: '家族時間', text:
+`先月、息子が学校で書いた作文を見てしまった。
+
+「ぼくのおかあさんは サロンの しゃちょうです。よる おそくまで かえってきません。」
+
+\\\\刺さった//
+
+サロン経営10年、私は何のために頑張ってきたんだろう。
+
+\\\\気づいた//
+
+技術を磨くこと、売上を伸ばすこと。
+それも大事。
+でも家族の時間を犠牲にしてまでやることじゃない。
+
+仕組み化したら、今は18時には家にいる😭
+
+サロン経営者の本当のゴールって何ですか？` },
+
+  { id: 'B13', axis: 'B', theme: '怒り型', text:
+`サロン業界に物申す‼️
+
+なんで「閉店後に経理3時間」が当たり前になってるの？
+なんで「土日休めないのは仕方ない」って諦めてるの？
+なんで「オーナーが体壊して引退」が美談になってるの？
+
+\\\\全部おかしい//
+
+これ全部、20年前のサロンの常識。
+今はAIとツールで全部解決できる時代になってる。
+
+知らないだけで損してる人、本当に多い😭
+
+「知らないって罪」だよ。
+1個だけでも調べてみて‼️` },
+
+  { id: 'B14', axis: 'B', theme: '比較・選択', text:
+`サロン経営者2人の話、聞いてください。
+
+\\\\Aさん（45歳）//
+朝7時起き、夜11時閉店。
+休みなし、家族と話さない。
+月収80万。
+
+\\\\Bさん（45歳）//
+朝9時起き、夜18時退店。
+週2休み、家族と夕食。
+月収75万。
+
+差は¥5万。
+時間と家族と健康の差は、無限大💫
+
+私は迷わずBさんを選んだ。
+あなたはどっち？
+
+仕組み化、本気で考えるなら今だよ‼️` },
+
+  { id: 'B15', axis: 'B', theme: '感謝・宣言', text:
+`今日、サロンワークスの導入1ヶ月目のオーナーさんから連絡が来ました🥺
+
+「Jobsさん、今日初めて子どもの誕生日に19時に帰れました。本当にありがとう」
+
+\\\\もう私が泣いた//
+
+私たちがやってるの、ただの業務効率化じゃない。
+サロン経営者の「人生の時間」を取り戻す仕事。
+
+これからもサロンワークスは、
+1人でも多くのオーナーさんに「家族との夕食」を返す💫
+
+応援、よろしくお願いします‼️` }
+];
+
+const container = document.getElementById('container');
+const STORAGE_KEY = 'salonworks_threads_stock_v1';
+let state = {};
+try {
+  state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+} catch (e) { state = {}; }
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+let filterAxis = 'all';
+let filterStatus = 'all';
+
+function render() {
+  container.innerHTML = '';
+  let visibleCount = 0;
+  let postedCount = 0;
+
+  const sectionA = document.createElement('div');
+  sectionA.innerHTML = `<div class="section-header"><h2>軸A：さとり構文</h2><span class="count" id="countA"></span></div>`;
+  const sectionB = document.createElement('div');
+  sectionB.innerHTML = `<div class="section-header"><h2>軸B：おきるママ構文</h2><span class="count" id="countB"></span></div>`;
+
+  let aVisible = 0, bVisible = 0;
+
+  posts.forEach(p => {
+    const posted = state[p.id]?.posted || false;
+    if (posted) postedCount++;
+
+    // フィルタ
+    if (filterAxis !== 'all' && p.axis !== filterAxis) return;
+    if (filterStatus === 'unposted' && posted) return;
+
+    visibleCount++;
+    if (p.axis === 'A') aVisible++; else bVisible++;
+
+    const chars = p.text.length;
+    const overLimit = chars > 500;
+
+    const card = document.createElement('div');
+    card.className = `post axis-${p.axis}` + (posted ? ' posted' : '');
+    card.innerHTML = `
+      <div class="post-head">
+        <span class="tag id">${p.id}</span>
+        <span class="tag axis-${p.axis}-tag">${p.axis === 'A' ? 'さとり構文' : 'おきるママ構文'}</span>
+        <span class="tag theme">${p.theme}</span>
+        <span class="tag chars ${overLimit ? 'over' : ''}">${chars}字</span>
+        <div class="actions">
+          <button class="btn copy-btn" data-id="${p.id}">コピー</button>
+          <button class="btn outline toggle-btn ${posted ? 'posted' : ''}" data-id="${p.id}">${posted ? '✓ 投稿済' : '未投稿'}</button>
+        </div>
+      </div>
+      <div class="post-body">${escapeHtml(p.text)}</div>
+    `;
+    if (p.axis === 'A') sectionA.appendChild(card);
+    else sectionB.appendChild(card);
+  });
+
+  if (aVisible > 0) container.appendChild(sectionA);
+  if (bVisible > 0) container.appendChild(sectionB);
+
+  // count update
+  const ca = document.getElementById('countA');
+  const cb = document.getElementById('countB');
+  if (ca) ca.textContent = `${aVisible}件表示`;
+  if (cb) cb.textContent = `${bVisible}件表示`;
+
+  document.getElementById('counter').textContent =
+    `表示${visibleCount} / 全${posts.length}件（投稿済${postedCount}）`;
+
+  bindEvents();
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function bindEvents() {
+  document.querySelectorAll('.copy-btn').forEach(b => {
+    b.onclick = () => {
+      const p = posts.find(x => x.id === b.dataset.id);
+      if (!p) return;
+      navigator.clipboard.writeText(p.text).then(() => {
+        b.classList.add('copied');
+        b.textContent = '✓ コピー済';
+        showToast();
+        setTimeout(() => { b.classList.remove('copied'); b.textContent = 'コピー'; }, 1300);
+      });
+    };
+  });
+  document.querySelectorAll('.toggle-btn').forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.id;
+      state[id] = state[id] || {};
+      state[id].posted = !state[id].posted;
+      saveState();
+      render();
+    };
+  });
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1300);
+}
+
+document.querySelectorAll('[data-filter]').forEach(b => {
+  b.onclick = () => {
+    filterAxis = b.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    if (filterAxis === 'B') b.classList.add('pink'); else b.classList.remove('pink');
+    render();
+  };
+});
+document.querySelectorAll('[data-status]').forEach(b => {
+  b.onclick = () => {
+    filterStatus = b.dataset.status;
+    document.querySelectorAll('[data-status]').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    render();
+  };
+});
+document.getElementById('resetState').onclick = () => {
+  if (confirm('全投稿の状態（投稿済/未投稿）をリセットしますか？')) {
+    state = {};
+    saveState();
+    render();
+  }
+};
+
+render();
+</script>
+</body>
+</html>
