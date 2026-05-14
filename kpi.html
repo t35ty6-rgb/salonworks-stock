@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>サロンワークス ／ Threads投稿 反応観察KPI</title>
+<style>
+  :root {
+    --ink: #0a1410;
+    --ink-2: #1a2925;
+    --ink-3: #4a5a52;
+    --ink-mute: #888;
+    --line: #eaeaea;
+    --bg: #fafafa;
+    --paper: #fff;
+    --pink: #E8889C;
+    --pink-deep: #C2185B;
+    --green: #1f5f43;
+    --green-soft: #e8f3ec;
+    --catA: #4caf80; --catB: #ef6c8b;
+    --good: #1f5f43; --warn: #b88f2e; --bad: #b85a4d;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    color: var(--ink); background: var(--bg); line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(250,250,250,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 24px;
+  }
+  .topbar-inner { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-weight: 700; color: var(--pink-deep); font-size: 13px; letter-spacing: 0.04em; }
+  .nav-links { display: flex; gap: 14px; }
+  .nav-links a { color: var(--ink-3); text-decoration: none; font-size: 12px; font-weight: 600; }
+  .nav-links a:hover { color: var(--pink-deep); }
+  .nav-links a.active { color: var(--pink-deep); }
+
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  .hero {
+    background: white; border: 1px solid var(--line);
+    border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+  }
+  .hero h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .hero h1 .accent { color: var(--pink); }
+  .hero .sub { font-size: 13px; color: var(--ink-3); }
+
+  .dash-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    gap: 10px; margin-bottom: 24px;
+  }
+  .dash-card {
+    background: white; border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 16px;
+  }
+  .dash-card .lbl {
+    font-size: 10px; color: var(--ink-mute);
+    letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700;
+  }
+  .dash-card .val {
+    font-size: 24px; font-weight: 800;
+    color: var(--ink); margin-top: 2px;
+    letter-spacing: -0.02em;
+  }
+  .dash-card .val small { font-size: 11px; color: var(--ink-mute); font-weight: 600; }
+  .dash-card.catA { border-top: 3px solid var(--catA); }
+  .dash-card.catB { border-top: 3px solid var(--catB); }
+  .dash-card.line { border-top: 3px solid var(--pink-deep); }
+
+  .table-container {
+    background: white; border: 1px solid var(--line);
+    border-radius: 12px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .table-header, .table-row {
+    display: grid;
+    grid-template-columns: 50px 110px 90px 70px 65px 65px 65px 65px 65px 1fr;
+    gap: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    align-items: center;
+  }
+  .table-header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    font-weight: 700;
+    color: var(--ink-3); letter-spacing: 0.05em;
+    text-transform: uppercase; font-size: 10px;
+  }
+  .table-row {
+    border-bottom: 1px solid var(--line);
+    transition: background 0.1s ease;
+  }
+  .table-row:hover { background: var(--bg); }
+  .table-row:last-child { border-bottom: none; }
+  .row-id { color: var(--ink-mute); font-size: 10px; font-family: "SF Mono", Menlo, monospace; }
+  .row-cat {
+    padding: 2px 6px; border-radius: 999px;
+    font-size: 9px; font-weight: 700; text-align: center;
+    color: white;
+  }
+  .row-cat.cA { background: var(--catA); }
+  .row-cat.cB { background: var(--catB); }
+  .row-theme { font-size: 11px; color: var(--ink-3); }
+  .row-date { font-size: 10px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  input.kpi {
+    width: 100%; border: 1px solid var(--line);
+    border-radius: 4px; padding: 4px 6px;
+    font-size: 11px; text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-family: "SF Mono", Menlo, monospace;
+    background: white;
+  }
+  input.kpi:focus { outline: none; border-color: var(--pink); }
+  textarea.memo {
+    width: 100%; border: 1px solid var(--line);
+    border-radius: 4px; padding: 4px 6px;
+    font-size: 11px; resize: vertical; min-height: 24px;
+    background: white; font-family: inherit;
+  }
+  textarea.memo:focus { outline: none; border-color: var(--pink); }
+  .er-cell { font-size: 11px; font-weight: 700; text-align: center; }
+  .er-cell.good { color: var(--good); }
+  .er-cell.warn { color: var(--warn); }
+  .er-cell.bad { color: var(--bad); }
+
+  .info {
+    padding: 14px 18px; background: white; border: 1px solid var(--line);
+    border-left: 3px solid var(--pink);
+    border-radius: 8px; font-size: 12px; color: var(--ink-3);
+    margin: 16px 0;
+  }
+  .info strong { color: var(--ink-2); }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: white;
+    padding: 12px 24px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+    opacity: 0; transition: opacity 0.2s ease;
+    pointer-events: none; z-index: 200;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+  }
+  .toast.show { opacity: 1; }
+
+  .reset-btn {
+    padding: 8px 16px; background: var(--pink-deep); color: white;
+    border: none; border-radius: 8px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .export-btn {
+    padding: 8px 16px; background: var(--ink); color: white;
+    border: none; border-radius: 8px;
+    font-size: 12px; font-weight: 700; cursor: pointer; margin-left: 8px;
+  }
+
+  @media (max-width: 1100px) {
+    .dash-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .table-header, .table-row { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">SALON WORKS ／ 投稿KPI</div>
+    <div class="nav-links">
+      <a href="./">📝 投稿ストック</a>
+      <a href="./kpi.html" class="active">📊 KPI観察</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <h1>Threads投稿 <span class="accent">反応観察ダッシュボード</span></h1>
+    <div class="sub">
+      30本の投稿ごとに <strong>インプ・いいね・リポスト・コメント・LINE登録</strong> を毎晩入力。<br>
+      自動で <strong>エンゲージメント率（ER）</strong> 計算 → 高い投稿のテーマを次のストックに展開。<br>
+      入力データはこのブラウザのlocalStorageに保存（端末固定）。CSVエクスポートも可能。
+    </div>
+    <div style="margin-top: 14px;">
+      <button class="reset-btn" id="resetBtn">🔄 全データリセット</button>
+      <button class="export-btn" id="exportBtn">📥 CSV出力</button>
+    </div>
+  </div>
+
+  <!-- ダッシュボード -->
+  <div class="dash-grid">
+    <div class="dash-card"><div class="lbl">投稿済</div><div class="val" id="stat-posted">0<small>/30</small></div></div>
+    <div class="dash-card"><div class="lbl">累計インプ</div><div class="val" id="stat-imp">0</div></div>
+    <div class="dash-card"><div class="lbl">累計いいね</div><div class="val" id="stat-like">0</div></div>
+    <div class="dash-card catA"><div class="lbl">軸A平均ER</div><div class="val" id="stat-erA">—<small>%</small></div></div>
+    <div class="dash-card catB"><div class="lbl">軸B平均ER</div><div class="val" id="stat-erB">—<small>%</small></div></div>
+    <div class="dash-card line"><div class="lbl">LINE登録累計</div><div class="val" id="stat-line">0</div></div>
+  </div>
+
+  <div class="info">
+    <strong>入力ルール：</strong>
+    Threadsアプリ → 各投稿の「アナリティクスを表示」から数字を拾って入力。
+    エンゲージメント率 ER ＝ <code>(いいね+リポスト+コメント) ÷ インプ × 100</code>。
+    <strong>業界目安：ER 2%以上＝good、1〜2%＝warn、1%未満＝bad</strong>。
+    LINE登録は LINE Official Account Manager の「友だち追加数」を日次で記録。
+  </div>
+
+  <!-- テーブル -->
+  <div class="table-container">
+    <div class="table-header">
+      <div>#</div>
+      <div>軸</div>
+      <div>テーマ</div>
+      <div>予定日時</div>
+      <div>インプ</div>
+      <div>いいね</div>
+      <div>リポスト</div>
+      <div>コメント</div>
+      <div>LINE登録</div>
+      <div>ER ／ メモ</div>
+    </div>
+    <div id="table-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">保存しました</div>
+
+<script>
+// 投稿リスト（投稿ストックHTMLと同期させる必要あり）
+const posts = [
+  // 軸A
+  { id: "A-01", axis: "A", theme: "予約管理", date: "06/01 08:00" },
+  { id: "A-02", axis: "A", theme: "カルテAI", date: "06/02 08:00" },
+  { id: "A-03", axis: "A", theme: "口コミ返信", date: "06/03 08:00" },
+  { id: "A-04", axis: "A", theme: "Instagram運用", date: "06/04 08:00" },
+  { id: "A-05", axis: "A", theme: "経理", date: "06/05 08:00" },
+  { id: "A-06", axis: "A", theme: "シフト・勤怠", date: "06/06 08:00" },
+  { id: "A-07", axis: "A", theme: "リピート", date: "06/07 08:00" },
+  { id: "A-08", axis: "A", theme: "売上集計", date: "06/08 08:00" },
+  { id: "A-09", axis: "A", theme: "離職率", date: "06/09 08:00" },
+  { id: "A-10", axis: "A", theme: "オーナー時給", date: "06/10 08:00" },
+  { id: "A-11", axis: "A", theme: "物販在庫", date: "06/11 08:00" },
+  { id: "A-12", axis: "A", theme: "価格設定", date: "06/12 08:00" },
+  { id: "A-13", axis: "A", theme: "スタッフ教育", date: "06/13 08:00" },
+  { id: "A-14", axis: "A", theme: "紹介制度", date: "06/14 08:00" },
+  { id: "A-15", axis: "A", theme: "休業日", date: "06/15 08:00" },
+  // 軸B
+  { id: "B-01", axis: "B", theme: "自己紹介", date: "06/01 19:00" },
+  { id: "B-02", axis: "B", theme: "あるある共感", date: "06/02 19:00" },
+  { id: "B-03", axis: "B", theme: "ビフォーアフター", date: "06/03 19:00" },
+  { id: "B-04", axis: "B", theme: "時給ショック", date: "06/04 19:00" },
+  { id: "B-05", axis: "B", theme: "弱み開示", date: "06/05 19:00" },
+  { id: "B-06", axis: "B", theme: "反論・煽り", date: "06/06 19:00" },
+  { id: "B-07", axis: "B", theme: "ストーリー", date: "06/07 19:00" },
+  { id: "B-08", axis: "B", theme: "数字インパクト", date: "06/08 19:00" },
+  { id: "B-09", axis: "B", theme: "失敗談", date: "06/09 19:00" },
+  { id: "B-10", axis: "B", theme: "直接CTA", date: "06/10 19:00" },
+  { id: "B-11", axis: "B", theme: "スタッフ視点", date: "06/11 19:00" },
+  { id: "B-12", axis: "B", theme: "家族時間", date: "06/12 19:00" },
+  { id: "B-13", axis: "B", theme: "怒り型", date: "06/13 19:00" },
+  { id: "B-14", axis: "B", theme: "比較・選択", date: "06/14 19:00" },
+  { id: "B-15", axis: "B", theme: "感謝・宣言", date: "06/15 19:00" }
+];
+
+const KEY = "salonworks_kpi_v1";
+let data = {};
+try { data = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { data = {}; }
+
+function save() { localStorage.setItem(KEY, JSON.stringify(data)); }
+function get(id, field) { return data[id]?.[field] ?? ""; }
+function set(id, field, value) {
+  data[id] = data[id] || {};
+  data[id][field] = value;
+  save();
+}
+
+function calcER(imp, like, rep, com) {
+  const i = parseInt(imp) || 0;
+  if (i === 0) return null;
+  const l = parseInt(like) || 0, r = parseInt(rep) || 0, c = parseInt(com) || 0;
+  return ((l + r + c) / i * 100);
+}
+
+function erClass(er) {
+  if (er === null) return "";
+  if (er >= 2) return "good";
+  if (er >= 1) return "warn";
+  return "bad";
+}
+
+function render() {
+  const tbody = document.getElementById("table-body");
+  tbody.innerHTML = posts.map(p => {
+    const imp = get(p.id, "imp"), like = get(p.id, "like"), rep = get(p.id, "rep"), com = get(p.id, "com");
+    const line = get(p.id, "line"), memo = get(p.id, "memo");
+    const er = calcER(imp, like, rep, com);
+    const erDisplay = er === null ? "—" : er.toFixed(2) + "%";
+    return `
+      <div class="table-row">
+        <div class="row-id">${p.id}</div>
+        <div><span class="row-cat c${p.axis}">${p.axis === "A" ? "さとり" : "おきる"}</span></div>
+        <div class="row-theme">${p.theme}</div>
+        <div class="row-date">${p.date}</div>
+        <div><input class="kpi" type="number" min="0" data-id="${p.id}" data-f="imp" value="${imp}" placeholder="0"></div>
+        <div><input class="kpi" type="number" min="0" data-id="${p.id}" data-f="like" value="${like}" placeholder="0"></div>
+        <div><input class="kpi" type="number" min="0" data-id="${p.id}" data-f="rep" value="${rep}" placeholder="0"></div>
+        <div><input class="kpi" type="number" min="0" data-id="${p.id}" data-f="com" value="${com}" placeholder="0"></div>
+        <div><input class="kpi" type="number" min="0" data-id="${p.id}" data-f="line" value="${line}" placeholder="0"></div>
+        <div>
+          <div class="er-cell ${erClass(er)}">${erDisplay}</div>
+          <textarea class="memo" data-id="${p.id}" data-f="memo" placeholder="メモ">${memo}</textarea>
+        </div>
+      </div>
+    `;
+  }).join("");
+  bindInputs();
+  updateStats();
+}
+
+function bindInputs() {
+  document.querySelectorAll("input.kpi, textarea.memo").forEach(el => {
+    el.addEventListener("input", () => {
+      set(el.dataset.id, el.dataset.f, el.value);
+      // ERの再計算は数値系のみ
+      if (el.classList.contains("kpi")) {
+        const row = el.closest(".table-row");
+        const id = el.dataset.id;
+        const er = calcER(get(id,"imp"), get(id,"like"), get(id,"rep"), get(id,"com"));
+        const erDiv = row.querySelector(".er-cell");
+        erDiv.textContent = er === null ? "—" : er.toFixed(2) + "%";
+        erDiv.className = "er-cell " + erClass(er);
+        updateStats();
+      }
+    });
+  });
+}
+
+function updateStats() {
+  let postedCount = 0, totalImp = 0, totalLike = 0, totalLine = 0;
+  let erAList = [], erBList = [];
+  posts.forEach(p => {
+    const imp = parseInt(get(p.id,"imp")) || 0;
+    const like = parseInt(get(p.id,"like")) || 0;
+    const rep = parseInt(get(p.id,"rep")) || 0;
+    const com = parseInt(get(p.id,"com")) || 0;
+    const line = parseInt(get(p.id,"line")) || 0;
+    if (imp > 0) {
+      postedCount++;
+      totalImp += imp; totalLike += like; totalLine += line;
+      const er = calcER(imp, like, rep, com);
+      if (er !== null) {
+        if (p.axis === "A") erAList.push(er);
+        else erBList.push(er);
+      }
+    }
+  });
+  document.getElementById("stat-posted").innerHTML = `${postedCount}<small>/30</small>`;
+  document.getElementById("stat-imp").textContent = totalImp.toLocaleString();
+  document.getElementById("stat-like").textContent = totalLike.toLocaleString();
+  document.getElementById("stat-line").textContent = totalLine.toLocaleString();
+  document.getElementById("stat-erA").innerHTML =
+    erAList.length === 0 ? "—<small>%</small>"
+    : (erAList.reduce((a,b)=>a+b,0)/erAList.length).toFixed(2) + "<small>%</small>";
+  document.getElementById("stat-erB").innerHTML =
+    erBList.length === 0 ? "—<small>%</small>"
+    : (erBList.reduce((a,b)=>a+b,0)/erBList.length).toFixed(2) + "<small>%</small>";
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 1500);
+}
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("入力した全KPIデータをリセットしますか？")) return;
+  data = {};
+  save();
+  render();
+  showToast("リセットしました");
+});
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const rows = [["id","軸","テーマ","予定日時","インプ","いいね","リポスト","コメント","LINE登録","ER(%)","メモ"]];
+  posts.forEach(p => {
+    const imp = get(p.id,"imp"), like = get(p.id,"like"), rep = get(p.id,"rep"), com = get(p.id,"com");
+    const line = get(p.id,"line"), memo = (get(p.id,"memo")||"").replace(/[\r\n,]/g, " ");
+    const er = calcER(imp, like, rep, com);
+    rows.push([p.id, p.axis, p.theme, p.date, imp, like, rep, com, line, er === null ? "" : er.toFixed(2), memo]);
+  });
+  const csv = rows.map(r => r.join(",")).join("\n");
+  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `salonworks_kpi_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("CSV出力しました");
+});
+
+render();
+</script>
+</body>
+</html>
